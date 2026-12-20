@@ -18,7 +18,8 @@ const API = {
   saveNama: function (n) { return saveNama(n); },
   saveQris: function (d) { return saveQris(d); },
   getQris: function () { return getQris(); },
-  gantiPin: function (pinBaru) { return setPin_(pinBaru); }
+  gantiPin: function (pinBaru) { return setPin_(pinBaru); },
+  resetRiwayat: function () { return resetRiwayat(); }
 };
 
 function doGet() {
@@ -283,4 +284,21 @@ function getQris() {
     const b = DriveApp.getFileById(id).getBlob();
     return 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes());
   } catch (e) { return null; }
+}
+
+/* ---------- Reset riwayat penjualan (stok TIDAK diubah) ---------- */
+function resetRiwayat() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const ss = getDb_();
+    ['Transaksi', 'Detail', 'Closing'].forEach(function (n) {
+      const sh = ss.getSheetByName(n);
+      const last = sh.getLastRow();
+      if (last > 1) sh.getRange(2, 1, last - 1, sh.getLastColumn()).clearContent();
+    });
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
 }
