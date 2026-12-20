@@ -192,6 +192,7 @@
   <a id="setSheet" class="btn blue" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="#">Buka Data di Google Sheets</a>
   <button class="btn gray" onclick="gantiPin()">Ganti PIN</button>
   <button class="btn gray" onclick="keluar()">Keluar (kunci aplikasi)</button>
+  <button class="btn red" onclick="resetRiwayat()">🗑 Reset Riwayat Penjualan (Stok Tetap)</button>
   <button class="btn gray" onclick="tutup('mSet')">Tutup</button>
 </div></div>
 
@@ -277,6 +278,13 @@ async function submitLogin(){
   }catch(e){loading(false);PIN='';localStorage.removeItem('PIN');alert(e.message)}
 }
 function keluar(){localStorage.removeItem('PIN');location.reload()}
+function resetRiwayat(){
+  if(!confirm('Hapus SEMUA riwayat penjualan dan closing?\n\nStok barang TIDAK berubah. Data yang dihapus tidak bisa dikembalikan.'))return;
+  var k=prompt('Ketik HAPUS (huruf besar) untuk memastikan:');
+  if(k!=='HAPUS'){toast('Dibatalkan');return}
+  loading(true);
+  google.script.run.withFailureHandler(gagal).withSuccessHandler(function(){loading(false);tutup('mSet');toast('✅ Riwayat penjualan dikosongkan. Stok tetap.',3500);if($('pgClosing').classList.contains('on'))loadClosing()}).resetRiwayat();
+}
 function gantiPin(){
   var p=prompt('Masukkan PIN baru (4-8 angka):');
   if(!p)return;
